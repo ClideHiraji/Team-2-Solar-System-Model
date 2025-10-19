@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import GUI from 'lil-gui'
 
 // Canvas & Scene
 const canvas = document.querySelector('canvas.webgl')
@@ -39,6 +40,29 @@ const applyTextureFilter = (texture) => {
   texture.generateMipmaps = false
   return texture
 }
+
+const gui = new GUI()
+const settings = {
+  showOrbits: true,
+  speed: 1
+}
+
+gui.add(settings, 'showOrbits').onChange((value) => {
+  scene.children.forEach(child => {
+    if (child.type === 'Line') {
+      child.visible = value
+    }
+  })
+})
+ 
+gui.add(settings, 'speed').min(0.01).max(10).step(0.01).onChange((value) => {
+  celestialBodies.forEach(body => {
+    body.orbitSpeed *=  value
+    body.rotationSpeed =  value
+  })
+  settings.speed = value
+})
+
 
 // Load all textures with filtering
 const textures = {
